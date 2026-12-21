@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════════════════════════
+   EcoQuest Design Tokens (preserved from original frontend/)
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Brand Greens */
+  --g-dark: #0d1f0f;
+  --g-deep: #132b15;
+  --g-mid: #2d7a38;
+  --g-bright: #56c271;
+  --g-light: #e8f5e9;
+  --g-pale: #f4f9f4;
+  --g-canvas: #f0f4f0;
+  --g-border: #c8dcc8;
+  --g-muted: #5c7a5e;
+  --g-text: #1a3d1c;
+  --g-sub: #466648;
+  --white: #ffffff;
+
+  /* Semantic Status Colors */
+  --amber: #b45309;
+  --amber-bg: #fffbeb;
+  --amber-bdr: #fde68a;
+  --blue: #1d4ed8;
+  --blue-bg: #eff6ff;
+  --blue-bdr: #bfdbfe;
+  --coral: #b91c1c;
+  --coral-bg: #fef2f2;
+  --coral-bdr: #fecaca;
+  --purple: #6d28d9;
+  --purple-bg: #f5f3ff;
+  --purple-bdr: #ddd6fe;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+  /* Radii & Spacing */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --sidebar-width: 248px;
+  --topbar-height: 70px;
+
+  /* Shadows & Motion */
+  --shadow-sm: 0 2px 8px rgba(13, 31, 15, 0.05);
+  --shadow-md: 0 8px 24px rgba(13, 31, 15, 0.09);
+  --shadow-lg: 0 18px 48px rgba(13, 31, 15, 0.16);
+  --ease: 0.2s ease;
+}

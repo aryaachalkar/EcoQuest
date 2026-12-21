@@ -5,28 +5,37 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const userSchema = new mongoose.Schema(
   {
     firstName: {
       type: String,
       required: [true, 'First name is required'],
       trim: true,
+      maxlength: [60, 'First name cannot exceed 60 characters'],
     },
     lastName: {
       type: String,
       required: [true, 'Last name is required'],
       trim: true,
+      maxlength: [60, 'Last name cannot exceed 60 characters'],
     },
     schoolName: {
       type: String,
       required: [true, 'School name is required'],
       trim: true,
+      maxlength: [120, 'School name cannot exceed 120 characters'],
     },
     classStandard: {
       type: Number,
       required: [true, 'Class/Standard is required'],
-      min: 1,
-      max: 10,
+      min: [1, 'Class must be between 1 and 10'],
+      max: [10, 'Class must be between 1 and 10'],
+      validate: {
+        validator: Number.isInteger,
+        message: 'Class/Standard must be a whole number',
+      },
     },
     email: {
       type: String,
@@ -34,6 +43,8 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      maxlength: [120, 'Email cannot exceed 120 characters'],
+      match: [EMAIL_REGEX, 'Please provide a valid email address'],
     },
     rollNumber: {
       type: String,
@@ -41,25 +52,33 @@ const userSchema = new mongoose.Schema(
       unique: true,
       uppercase: true,
       trim: true,
+      maxlength: [30, 'Roll number cannot exceed 30 characters'],
     },
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: 8,
+      minlength: [8, 'Password must be at least 8 characters'],
       select: false, // Don't return password in queries by default
     },
     role: {
       type: String,
-      enum: ['student', 'teacher', 'ngo'],
+      enum: {
+        values: ['student', 'teacher', 'ngo'],
+        message: 'Role must be student, teacher, or ngo',
+      },
       default: 'student',
     },
     totalPoints: {
       type: Number,
       default: 0,
+      min: [0, 'Total points cannot be negative'],
     },
   },
   { timestamps: true }
 );
+
+// Speeds up student leaderboard sorting and rank calculation
+userSchema.index({ role: 1, totalPoints: -1, createdAt: 1 });
 
 // ─── Hash password before saving ─────────────────────────────
 userSchema.pre('save', async function (next) {

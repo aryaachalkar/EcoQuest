@@ -1,66 +1,57 @@
 // ═══════════════════════════════════════════════════════════════
-//  JWT Authentication Middleware
+//  JWT Authentication & Role Authorization Middleware
 // ═══════════════════════════════════════════════════════════════
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const ApiError = require('../utils/ApiError');
+const asyncHandler = require('../utils/asyncHandler');
 
 /**
- * Protects routes — verifies JWT from Authorization header.
- * Attaches the full user document to req.user
+ * Protects routes — verifies JWT from Authorization Bearer header.
+ * Attaches the user document (without password) to req.user.
  */
-const protect = async (req, res, next) => {
-  try {
-    let token;
-
-    // Extract token from "Bearer <token>" header
-    if (
-      req.headers.authorization &&
-      req.headers.authorization.startsWith('Bearer')
-    ) {
-      token = req.headers.authorization.split(' ')[1];
-    }
-
-    if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized — no token provided',
-      });
-    }
-
-    // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Attach user to request (exclude password)
-    const user = await User.findById(decoded.id);
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'User belonging to this token no longer exists',
-      });
-    }
-
-    req.user = user;
-    next();
-  } catch (error) {
-    return res.status(401).json({
-      success: false,
-      message: 'Not authorized — invalid token',
-    });
+const protect = asyncHandler(async (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    throw new ApiError(401, 'Not authorized — no token provided');
   }
-};
+
+  const token = authHeader.split(' ')[1];
+  if (!token) {
+    throw new ApiError(401, 'Not authorized — no token provided');
+  }
+
+  if (!process.env.JWT_SECRET) {
+    throw new ApiError(500, 'Server authentication configuration error');
+  }
+
+  const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    algorithms: ['HS256'],
+  });
+
+  const user = await User.findById(decoded.id);
+  if (!user) {
+    throw new ApiError(401, 'User belonging to this token no longer exists');
+  }
+
+  req.user = user;
+  next();
+});
 
 /**
- * Restricts access to specific roles (e.g., 'teacher', 'ngo')
+ * Restricts access to specific roles (e.g., 'teacher', 'ngo').
  * Must be used AFTER the protect middleware.
  */
 const authorize = (...roles) => {
   return (req, res, next) => {
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({
-        success: false,
-        message: `Role '${req.user.role}' is not authorized to access this route`,
-      });
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(
+        new ApiError(
+          403,
+          `Role '${req.user ? req.user.role : 'guest'}' is not authorized to access this route`
+        )
+      );
     }
     next();
   };
