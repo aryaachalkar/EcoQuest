@@ -21,3 +21,38 @@ export function getMyQuizAttempts(options = {}) {
     ...options,
   });
 }
+
+export function getQuizForManagement(lessonId, options = {}) {
+  return apiRequest(`/quizzes/manage/${lessonId}`, {
+    method: 'GET',
+    ...options,
+  });
+}
+
+export function createQuiz(payload) {
+  return apiRequest('/quizzes', {
+    method: 'POST',
+    body: {
+      ...payload,
+      ...(payload.pointsPerQuestion !== undefined
+        ? { pointsPerQuestion: Number(payload.pointsPerQuestion) }
+        : {}),
+    },
+  });
+}
+
+export function updateQuiz(id, payload) {
+  return apiRequest(`/quizzes/${id}`, {
+    method: 'PUT',
+    body: {
+      ...payload,
+      ...(payload.pointsPerQuestion !== undefined
+        ? { pointsPerQuestion: Number(payload.pointsPerQuestion) }
+        : {}),
+    },
+  });
+}
+
+export function deleteQuiz(id) {
+  return apiRequest(`/quizzes/${id}`, { method: 'DELETE' });
+}
