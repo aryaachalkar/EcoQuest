@@ -3,51 +3,75 @@
 // ═══════════════════════════════════════════════════════════════
 
 const express = require('express');
+const { body, query } = require('express-validator');
+const {
+  getLessons,
+  getLessonById,
+  createLesson,
+  updateLesson,
+  deleteLesson,
+} = require('../controllers/lessonController');
+const { protect, authorize } = require('../middleware/auth');
+const { handleValidation, validateObjectId } = require('../middleware/validate');
+
 const router = express.Router();
-const Lesson = require('../models/Lesson');
 
-// ─── GET /api/lessons — List all lessons (optionally filter by class) ──
-router.get('/', async (req, res) => {
-  try {
-    const filter = {};
+router.get(
+  '/',
+  [
+    query('classStandard')
+      .optional()
+      .isInt({ min: 1, max: 10 })
+      .withMessage('classStandard filter must be between 1 and 10'),
+    handleValidation,
+  ],
+  getLessons
+);
 
-    // Optional query param: ?classStandard=7
-    if (req.query.classStandard) {
-      filter.classStandard = parseInt(req.query.classStandard);
-    }
+router.get('/:id', validateObjectId('id'), getLessonById);
 
-    const lessons = await Lesson.find(filter)
-      .select('title description classStandard icon createdAt')
-      .sort({ classStandard: 1, title: 1 });
+router.post(
+  '/',
+  protect,
+  authorize('teacher', 'ngo'),
+  [
+    body('title').trim().notEmpty().withMessage('Lesson title is required'),
+    body('description').trim().notEmpty().withMessage('Lesson description is required'),
+    body('content').trim().notEmpty().withMessage('Lesson content is required'),
+    body('classStandard')
+      .isInt({ min: 1, max: 10 })
+      .withMessage('Class must be between 1 and 10'),
+    body('icon').optional().trim(),
+    handleValidation,
+  ],
+  createLesson
+);
 
-    res.json({
-      success: true,
-      count: lessons.length,
-      lessons,
-    });
-  } catch (error) {
-    console.error('Lessons fetch error:', error.message);
-    res.status(500).json({ success: false, message: 'Server error' });
-  }
-});
+router.put(
+  '/:id',
+  protect,
+  authorize('teacher', 'ngo'),
+  validateObjectId('id'),
+  [
+    body('title').optional().trim().notEmpty().withMessage('Title cannot be empty'),
+    body('description').optional().trim().notEmpty().withMessage('Description cannot be empty'),
+    body('content').optional().trim().notEmpty().withMessage('Content cannot be empty'),
+    body('classStandard')
+      .optional()
+      .isInt({ min: 1, max: 10 })
+      .withMessage('Class must be between 1 and 10'),
+    body('icon').optional().trim(),
+    handleValidation,
+  ],
+  updateLesson
+);
 
-// ─── GET /api/lessons/:id — Get a specific lesson's full details ──
-router.get('/:id', async (req, res) => {
-  try {
-    const lesson = await Lesson.findById(req.params.id);
-
-    if (!lesson) {
-      return res.status(404).json({
-        success: false,
-        message: 'Lesson not found',
-      });
-    }
-
-    res.json({ success: true, lesson });
-  } catch (error) {
-    console.error('Lesson detail error:', error.message);
-    res.status(500).json({ success: false, message: 'Server error' });
-  }
-});
+router.delete(
+  '/:id',
+  protect,
+  authorize('teacher', 'ngo'),
+  validateObjectId('id'),
+  deleteLesson
+);
 
 module.exports = router;

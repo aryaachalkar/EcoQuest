@@ -2,30 +2,39 @@
 //  Multer Upload Configuration
 // ═══════════════════════════════════════════════════════════════
 
+const fs = require('fs');
 const multer = require('multer');
 const path = require('path');
+const ApiError = require('../utils/ApiError');
+const { UPLOADS_DIR } = require('../utils/fileUtils');
 
-// Storage: save files to /uploads with unique filenames
+// Ensure uploads directory exists at runtime.
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, '..', 'uploads'));
+    cb(null, UPLOADS_DIR);
   },
   filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${path.extname(file.originalname)}`;
+    const ext = path.extname(file.originalname).toLowerCase();
+    const uniqueName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`;
     cb(null, uniqueName);
   },
 });
 
-// File filter: allow only images
+const allowedExtensions = /^\.(jpeg|jpg|png|gif|webp)$/i;
+const allowedMimeTypes = /^image\/(jpeg|jpg|png|gif|webp)$/i;
+
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|gif|webp/;
-  const extMatch = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimeMatch = allowedTypes.test(file.mimetype);
+  const extMatch = allowedExtensions.test(path.extname(file.originalname));
+  const mimeMatch = allowedMimeTypes.test(file.mimetype);
 
   if (extMatch && mimeMatch) {
     cb(null, true);
   } else {
-    cb(new Error('Only image files (JPEG, PNG, GIF, WebP) are allowed'), false);
+    cb(new ApiError(400, 'Only image files (JPEG, PNG, GIF, WebP) are allowed'), false);
   }
 };
 
