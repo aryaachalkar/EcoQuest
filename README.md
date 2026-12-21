@@ -1,8 +1,6 @@
 # 🌿 EcoQuest — India's Gamified Eco-Learning Platform
 
-> **Frigga Cloud Labs — MERN Stack Internship Technical Assessment**  
-> **Video Pitch:** [Watch Demo Video](https://docs.google.com/videos/d/1-IZxaGxpePJSpsio2SNv_DQ8mmWdoxpfYVnujYPjJa8/edit?usp=sharing)  
-> **Live Deployment (legacy static site):** [eco-quest-gold.vercel.app](https://eco-quest-gold.vercel.app)  
+> **Frigga Cloud Labs — MERN Stack Internship Technical Assessment**   
 > **GitHub Repository:** [github.com/aryaachalkar/EcoQuest](https://github.com/aryaachalkar/EcoQuest)  
 > **Code0 Report & Evidence:** [Code0_Internship_Report.pdf](EcoQuest_Code0_Internship_Submission/Code0_Internship_Report.pdf) · [Evidence Folders](EcoQuest_Code0_Internship_Submission/)
 
