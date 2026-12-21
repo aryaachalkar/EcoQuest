@@ -463,7 +463,6 @@ Throughout EcoQuest development, Code0 was used as an **engineering assistant—
 | Name | Role |
 | --- | --- |
 | Arya Achalkar | Full Stack Developer / Designer |
-| Aniket Ingale | Full Stack Developer |
 
 ---
 
